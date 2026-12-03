@@ -1,0 +1,801 @@
+{
+  "E01": {
+    "level": "easy",
+    "question": "How many orders are there in total?",
+    "columns": [
+      "total_orders"
+    ],
+    "rows": [
+      [
+        99441
+      ]
+    ]
+  },
+  "E02": {
+    "level": "easy",
+    "question": "How many unique customers does the store have?",
+    "columns": [
+      "unique_customers"
+    ],
+    "rows": [
+      [
+        96096
+      ]
+    ]
+  },
+  "E03": {
+    "level": "easy",
+    "question": "How many sellers are on the platform?",
+    "columns": [
+      "total_sellers"
+    ],
+    "rows": [
+      [
+        3095
+      ]
+    ]
+  },
+  "E04": {
+    "level": "easy",
+    "question": "How many orders are in each order status?",
+    "columns": [
+      "order_status",
+      "orders"
+    ],
+    "rows": [
+      [
+        "delivered",
+        96478
+      ],
+      [
+        "shipped",
+        1107
+      ],
+      [
+        "canceled",
+        625
+      ],
+      [
+        "unavailable",
+        609
+      ],
+      [
+        "invoiced",
+        314
+      ],
+      [
+        "processing",
+        301
+      ],
+      [
+        "created",
+        5
+      ],
+      [
+        "approved",
+        2
+      ]
+    ]
+  },
+  "E05": {
+    "level": "easy",
+    "question": "What is the most common payment type?",
+    "columns": [
+      "payment_type",
+      "payments"
+    ],
+    "rows": [
+      [
+        "credit_card",
+        76795
+      ]
+    ]
+  },
+  "E06": {
+    "level": "easy",
+    "question": "What is the average review score?",
+    "columns": [
+      "avg_review_score"
+    ],
+    "rows": [
+      [
+        "4.09"
+      ]
+    ]
+  },
+  "E07": {
+    "level": "easy",
+    "question": "Which state has the most customers?",
+    "columns": [
+      "customer_state",
+      "customers"
+    ],
+    "rows": [
+      [
+        "SP",
+        40302
+      ]
+    ]
+  },
+  "E08": {
+    "level": "easy",
+    "question": "How many orders were placed in 2017?",
+    "columns": [
+      "orders_2017"
+    ],
+    "rows": [
+      [
+        45101
+      ]
+    ]
+  },
+  "E09": {
+    "level": "easy",
+    "question": "What is the average price of an item sold?",
+    "columns": [
+      "avg_item_price"
+    ],
+    "rows": [
+      [
+        "120.65"
+      ]
+    ]
+  },
+  "E10": {
+    "level": "easy",
+    "question": "How many product categories are there?",
+    "columns": [
+      "categories"
+    ],
+    "rows": [
+      [
+        73
+      ]
+    ]
+  },
+  "M01": {
+    "level": "medium",
+    "question": "What are the top 5 product categories by number of items sold?",
+    "columns": [
+      "category",
+      "items_sold"
+    ],
+    "rows": [
+      [
+        "bed_bath_table",
+        11115
+      ],
+      [
+        "health_beauty",
+        9670
+      ],
+      [
+        "sports_leisure",
+        8641
+      ],
+      [
+        "furniture_decor",
+        8334
+      ],
+      [
+        "computers_accessories",
+        7827
+      ]
+    ]
+  },
+  "M02": {
+    "level": "medium",
+    "question": "What was the total revenue in each year?",
+    "columns": [
+      "year",
+      "revenue"
+    ],
+    "rows": [
+      [
+        2016,
+        "59362.34"
+      ],
+      [
+        2017,
+        "7249746.73"
+      ],
+      [
+        2018,
+        "8699763.05"
+      ]
+    ]
+  },
+  "M03": {
+    "level": "medium",
+    "question": "Which month had the most orders?",
+    "columns": [
+      "month",
+      "orders"
+    ],
+    "rows": [
+      [
+        "2017-11-01",
+        7544
+      ]
+    ]
+  },
+  "M04": {
+    "level": "medium",
+    "question": "What is the average delivery time in days for delivered orders?",
+    "columns": [
+      "avg_delivery_days"
+    ],
+    "rows": [
+      [
+        "12.6"
+      ]
+    ]
+  },
+  "M05": {
+    "level": "medium",
+    "question": "What percentage of delivered orders arrived late?",
+    "columns": [
+      "late_pct"
+    ],
+    "rows": [
+      [
+        "8.11"
+      ]
+    ]
+  },
+  "M06": {
+    "level": "medium",
+    "question": "Which 5 cities have the most sellers?",
+    "columns": [
+      "seller_city",
+      "sellers"
+    ],
+    "rows": [
+      [
+        "sao paulo",
+        694
+      ],
+      [
+        "curitiba",
+        127
+      ],
+      [
+        "rio de janeiro",
+        96
+      ],
+      [
+        "belo horizonte",
+        68
+      ],
+      [
+        "ribeirao preto",
+        52
+      ]
+    ]
+  },
+  "M07": {
+    "level": "medium",
+    "question": "What is the average payment value for each payment type?",
+    "columns": [
+      "payment_type",
+      "avg_payment"
+    ],
+    "rows": [
+      [
+        "credit_card",
+        "163.32"
+      ],
+      [
+        "boleto",
+        "145.03"
+      ],
+      [
+        "debit_card",
+        "142.57"
+      ],
+      [
+        "voucher",
+        "65.70"
+      ],
+      [
+        "not_defined",
+        "0.00"
+      ]
+    ]
+  },
+  "M08": {
+    "level": "medium",
+    "question": "Who are the top 10 sellers by sales revenue?",
+    "columns": [
+      "seller_id",
+      "sales"
+    ],
+    "rows": [
+      [
+        "4869f7a5dfa277a7dca6462dcf3b52b2",
+        "229472.63"
+      ],
+      [
+        "53243585a1d6dc2643021fd1853d8905",
+        "222776.05"
+      ],
+      [
+        "4a3ca9315b744ce9f8e9374361493884",
+        "200472.92"
+      ],
+      [
+        "fa1c13f2614d7b5c4749cbc52fecda94",
+        "194042.03"
+      ],
+      [
+        "7c67e1448b00f6e969d365cea6b010ab",
+        "187923.89"
+      ],
+      [
+        "7e93a43ef30c4f03f38b393420bc753a",
+        "176431.87"
+      ],
+      [
+        "da8622b14eb17ae2831f4ac5b9dab84a",
+        "160236.57"
+      ],
+      [
+        "7a67c85e85bb2ce8582c35f2203ad736",
+        "141745.53"
+      ],
+      [
+        "1025f0e2d44d7041d6cf58b6550e0bfa",
+        "138968.55"
+      ],
+      [
+        "955fee9216a65b617aa5c0531780ce60",
+        "135171.70"
+      ]
+    ]
+  },
+  "M09": {
+    "level": "medium",
+    "question": "Which 5 customer states pay the highest average shipping (freight) cost per item?",
+    "columns": [
+      "customer_state",
+      "avg_freight"
+    ],
+    "rows": [
+      [
+        "RR",
+        "42.98"
+      ],
+      [
+        "PB",
+        "42.72"
+      ],
+      [
+        "RO",
+        "41.07"
+      ],
+      [
+        "AC",
+        "40.07"
+      ],
+      [
+        "PI",
+        "39.15"
+      ]
+    ]
+  },
+  "M10": {
+    "level": "medium",
+    "question": "How many customers placed more than one order?",
+    "columns": [
+      "repeat_customers"
+    ],
+    "rows": [
+      [
+        2997
+      ]
+    ]
+  },
+  "M11": {
+    "level": "medium",
+    "question": "What percentage of reviews are 5 stars?",
+    "columns": [
+      "five_star_pct"
+    ],
+    "rows": [
+      [
+        "57.78"
+      ]
+    ]
+  },
+  "M12": {
+    "level": "medium",
+    "question": "On average, how many installments do customers choose when paying by credit card?",
+    "columns": [
+      "avg_installments"
+    ],
+    "rows": [
+      [
+        "3.51"
+      ]
+    ]
+  },
+  "H01": {
+    "level": "hard",
+    "question": "Which product category has the most late deliveries, and what is the average review score for those late orders?",
+    "columns": [
+      "category",
+      "late_orders",
+      "avg_review_late"
+    ],
+    "rows": [
+      [
+        "bed_bath_table",
+        811,
+        "2.50"
+      ]
+    ]
+  },
+  "H02": {
+    "level": "hard",
+    "question": "Do late deliveries get worse reviews than on-time deliveries?",
+    "columns": [
+      "delivery",
+      "reviews",
+      "avg_review"
+    ],
+    "rows": [
+      [
+        "late",
+        7700,
+        "2.57"
+      ],
+      [
+        "on_time",
+        88653,
+        "4.29"
+      ]
+    ]
+  },
+  "H03": {
+    "level": "hard",
+    "question": "What was the month-over-month revenue growth from January to August 2018?",
+    "columns": [
+      "month",
+      "revenue",
+      "growth_pct"
+    ],
+    "rows": [
+      [
+        "2018-01-01",
+        "1115004.18",
+        null
+      ],
+      [
+        "2018-02-01",
+        "992463.34",
+        "-10.99"
+      ],
+      [
+        "2018-03-01",
+        "1159652.12",
+        "16.85"
+      ],
+      [
+        "2018-04-01",
+        "1160785.48",
+        "0.10"
+      ],
+      [
+        "2018-05-01",
+        "1153982.15",
+        "-0.59"
+      ],
+      [
+        "2018-06-01",
+        "1023880.50",
+        "-11.27"
+      ],
+      [
+        "2018-07-01",
+        "1066540.75",
+        "4.17"
+      ],
+      [
+        "2018-08-01",
+        "1022425.32",
+        "-4.14"
+      ]
+    ]
+  },
+  "H04": {
+    "level": "hard",
+    "question": "What is the top-selling product category (by item revenue) in each customer state?",
+    "columns": [
+      "customer_state",
+      "category",
+      "sales"
+    ],
+    "rows": [
+      [
+        "AC",
+        "sports_leisure",
+        "1677.46"
+      ],
+      [
+        "AL",
+        "health_beauty",
+        "12780.26"
+      ],
+      [
+        "AM",
+        "health_beauty",
+        "2776.03"
+      ],
+      [
+        "AP",
+        "computers_accessories",
+        "2149.52"
+      ],
+      [
+        "BA",
+        "health_beauty",
+        "51367.91"
+      ],
+      [
+        "CE",
+        "health_beauty",
+        "32419.18"
+      ],
+      [
+        "DF",
+        "watches_gifts",
+        "32730.37"
+      ],
+      [
+        "ES",
+        "watches_gifts",
+        "29461.00"
+      ],
+      [
+        "GO",
+        "watches_gifts",
+        "33257.72"
+      ],
+      [
+        "MA",
+        "health_beauty",
+        "12747.18"
+      ],
+      [
+        "MG",
+        "health_beauty",
+        "157558.30"
+      ],
+      [
+        "MS",
+        "health_beauty",
+        "11289.57"
+      ],
+      [
+        "MT",
+        "health_beauty",
+        "15301.79"
+      ],
+      [
+        "PA",
+        "health_beauty",
+        "23755.83"
+      ],
+      [
+        "PB",
+        "health_beauty",
+        "16286.98"
+      ],
+      [
+        "PE",
+        "health_beauty",
+        "41604.78"
+      ],
+      [
+        "PI",
+        "health_beauty",
+        "10290.19"
+      ],
+      [
+        "PR",
+        "watches_gifts",
+        "59967.04"
+      ],
+      [
+        "RJ",
+        "watches_gifts",
+        "185379.65"
+      ],
+      [
+        "RN",
+        "health_beauty",
+        "13886.47"
+      ],
+      [
+        "RO",
+        "health_beauty",
+        "7085.76"
+      ],
+      [
+        "RR",
+        "sports_leisure",
+        "1350.60"
+      ],
+      [
+        "RS",
+        "bed_bath_table",
+        "60270.74"
+      ],
+      [
+        "SC",
+        "sports_leisure",
+        "44116.90"
+      ],
+      [
+        "SE",
+        "health_beauty",
+        "8883.66"
+      ],
+      [
+        "SP",
+        "bed_bath_table",
+        "478284.52"
+      ],
+      [
+        "TO",
+        "watches_gifts",
+        "5446.89"
+      ]
+    ]
+  },
+  "H05": {
+    "level": "hard",
+    "question": "Which 3 customer states have the slowest average delivery, and how many days early or late are they compared to the estimate?",
+    "columns": [
+      "customer_state",
+      "avg_delivery_days",
+      "avg_days_vs_estimate"
+    ],
+    "rows": [
+      [
+        "RR",
+        "29.4",
+        "-16.6"
+      ],
+      [
+        "AP",
+        "27.2",
+        "-19.1"
+      ],
+      [
+        "AM",
+        "26.4",
+        "-18.9"
+      ]
+    ]
+  },
+  "H06": {
+    "level": "hard",
+    "question": "Among sellers with at least 50 orders, which 5 have the lowest average review score?",
+    "columns": [
+      "seller_id",
+      "orders",
+      "avg_review"
+    ],
+    "rows": [
+      [
+        "1ca7077d890b907f89be8c954a02686a",
+        114,
+        "2.33"
+      ],
+      [
+        "2eb70248d66e0e3ef83659f71b244378",
+        198,
+        "2.69"
+      ],
+      [
+        "54965bbe3e4f07ae045b90b0b8541f52",
+        74,
+        "3.00"
+      ],
+      [
+        "a49928bcdf77c55c6d6e05e09a9b4ca5",
+        98,
+        "3.01"
+      ],
+      [
+        "972d0f9cf61b499a4812cf0bfa3ad3c4",
+        79,
+        "3.03"
+      ]
+    ]
+  },
+  "H07": {
+    "level": "hard",
+    "question": "Show the running total of orders by month during 2017.",
+    "columns": [
+      "month",
+      "orders",
+      "running_total"
+    ],
+    "rows": [
+      [
+        "2017-01-01",
+        800,
+        "800"
+      ],
+      [
+        "2017-02-01",
+        1780,
+        "2580"
+      ],
+      [
+        "2017-03-01",
+        2682,
+        "5262"
+      ],
+      [
+        "2017-04-01",
+        2404,
+        "7666"
+      ],
+      [
+        "2017-05-01",
+        3700,
+        "11366"
+      ],
+      [
+        "2017-06-01",
+        3245,
+        "14611"
+      ],
+      [
+        "2017-07-01",
+        4026,
+        "18637"
+      ],
+      [
+        "2017-08-01",
+        4331,
+        "22968"
+      ],
+      [
+        "2017-09-01",
+        4285,
+        "27253"
+      ],
+      [
+        "2017-10-01",
+        4631,
+        "31884"
+      ],
+      [
+        "2017-11-01",
+        7544,
+        "39428"
+      ],
+      [
+        "2017-12-01",
+        5673,
+        "45101"
+      ]
+    ]
+  },
+  "H08": {
+    "level": "hard",
+    "question": "What percentage of total sales comes from the top 10% of sellers?",
+    "columns": [
+      "top10pct_share"
+    ],
+    "rows": [
+      [
+        "67.56"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,382 @@
+# 30 test questions for the e-commerce data analyst agent.
+# Each question has:
+#   id        - short unique name
+#   level     - easy / medium / hard
+#   question  - what a manager would type
+#   sql       - a correct reference query (the "answer key")
+#   notes     - what the agent must understand to get it right
+#
+# Definitions used in this file:
+#   "late delivery" = order_status is 'delivered' AND
+#                     order_delivered_customer_date > order_estimated_delivery_date
+#   "revenue"       = sum of payment_value (order_payments) unless a question says item price
+#   Category names are shown in English using product_category_name_translation.
+
+questions:
+
+  # ---------------- EASY: one table, simple counts ----------------
+  - id: E01
+    level: easy
+    question: How many orders are there in total?
+    sql: |
+      SELECT COUNT(*) AS total_orders FROM orders;
+    notes: Single table count.
+
+  - id: E02
+    level: easy
+    question: How many unique customers does the store have?
+    sql: |
+      SELECT COUNT(DISTINCT customer_unique_id) AS unique_customers FROM customers;
+    notes: customer_id is per order; customer_unique_id identifies a real person.
+
+  - id: E03
+    level: easy
+    question: How many sellers are on the platform?
+    sql: |
+      SELECT COUNT(*) AS total_sellers FROM sellers;
+    notes: Single table count.
+
+  - id: E04
+    level: easy
+    question: How many orders are in each order status?
+    sql: |
+      SELECT order_status, COUNT(*) AS orders
+      FROM orders
+      GROUP BY order_status
+      ORDER BY orders DESC;
+    notes: GROUP BY on one column.
+
+  - id: E05
+    level: easy
+    question: What is the most common payment type?
+    sql: |
+      SELECT payment_type, COUNT(*) AS payments
+      FROM order_payments
+      GROUP BY payment_type
+      ORDER BY payments DESC
+      LIMIT 1;
+    notes: GROUP BY + ORDER BY + LIMIT.
+
+  - id: E06
+    level: easy
+    question: What is the average review score?
+    sql: |
+      SELECT ROUND(AVG(review_score)::numeric, 2) AS avg_review_score FROM order_reviews;
+    notes: Average on a numeric column.
+
+  - id: E07
+    level: easy
+    question: Which state has the most customers?
+    sql: |
+      SELECT customer_state, COUNT(DISTINCT customer_unique_id) AS customers
+      FROM customers
+      GROUP BY customer_state
+      ORDER BY customers DESC
+      LIMIT 1;
+    notes: Count real people (customer_unique_id), not order-level ids.
+
+  - id: E08
+    level: easy
+    question: How many orders were placed in 2017?
+    sql: |
+      SELECT COUNT(*) AS orders_2017
+      FROM orders
+      WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017;
+    notes: Filter on a date column.
+
+  - id: E09
+    level: easy
+    question: What is the average price of an item sold?
+    sql: |
+      SELECT ROUND(AVG(price)::numeric, 2) AS avg_item_price FROM order_items;
+    notes: Item price lives in order_items, not products.
+
+  - id: E10
+    level: easy
+    question: How many product categories are there?
+    sql: |
+      SELECT COUNT(DISTINCT product_category_name) AS categories FROM products;
+    notes: COUNT DISTINCT ignores products with no category.
+
+  # ---------------- MEDIUM: joins, dates, grouping ----------------
+  - id: M01
+    level: medium
+    question: What are the top 5 product categories by number of items sold?
+    sql: |
+      SELECT COALESCE(t.product_category_name_english, p.product_category_name, 'unknown') AS category,
+             COUNT(*) AS items_sold
+      FROM order_items oi
+      JOIN products p ON p.product_id = oi.product_id
+      LEFT JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name
+      GROUP BY 1
+      ORDER BY items_sold DESC
+      LIMIT 5;
+    notes: Three-table join; translate category names to English.
+
+  - id: M02
+    level: medium
+    question: What was the total revenue in each year?
+    sql: |
+      SELECT EXTRACT(YEAR FROM o.order_purchase_timestamp)::int AS year,
+             ROUND(SUM(p.payment_value)::numeric, 2) AS revenue
+      FROM orders o
+      JOIN order_payments p ON p.order_id = o.order_id
+      GROUP BY 1
+      ORDER BY 1;
+    notes: Revenue = payment_value; the year comes from the orders table.
+
+  - id: M03
+    level: medium
+    question: Which month had the most orders?
+    sql: |
+      SELECT DATE_TRUNC('month', order_purchase_timestamp)::date AS month, COUNT(*) AS orders
+      FROM orders
+      GROUP BY 1
+      ORDER BY orders DESC
+      LIMIT 1;
+    notes: Group by month with DATE_TRUNC.
+
+  - id: M04
+    level: medium
+    question: What is the average delivery time in days for delivered orders?
+    sql: |
+      SELECT ROUND(AVG(EXTRACT(EPOCH FROM (order_delivered_customer_date - order_purchase_timestamp)) / 86400)::numeric, 1)
+             AS avg_delivery_days
+      FROM orders
+      WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL;
+    notes: Date difference converted to days; exclude undelivered orders.
+
+  - id: M05
+    level: medium
+    question: What percentage of delivered orders arrived late?
+    sql: |
+      SELECT ROUND(100.0 * SUM(CASE WHEN order_delivered_customer_date > order_estimated_delivery_date THEN 1 ELSE 0 END)
+                   / COUNT(*), 2) AS late_pct
+      FROM orders
+      WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL;
+    notes: Must define "late" as delivered after the estimated date.
+
+  - id: M06
+    level: medium
+    question: Which 5 cities have the most sellers?
+    sql: |
+      SELECT seller_city, COUNT(*) AS sellers
+      FROM sellers
+      GROUP BY seller_city
+      ORDER BY sellers DESC
+      LIMIT 5;
+    notes: Simple grouping on the sellers table.
+
+  - id: M07
+    level: medium
+    question: What is the average payment value for each payment type?
+    sql: |
+      SELECT payment_type, ROUND(AVG(payment_value)::numeric, 2) AS avg_payment
+      FROM order_payments
+      GROUP BY payment_type
+      ORDER BY avg_payment DESC;
+    notes: Group and average.
+
+  - id: M08
+    level: medium
+    question: Who are the top 10 sellers by sales revenue?
+    sql: |
+      SELECT seller_id, ROUND(SUM(price)::numeric, 2) AS sales
+      FROM order_items
+      GROUP BY seller_id
+      ORDER BY sales DESC
+      LIMIT 10;
+    notes: Seller sales come from item prices in order_items.
+
+  - id: M09
+    level: medium
+    question: Which 5 customer states pay the highest average shipping (freight) cost per item?
+    sql: |
+      SELECT c.customer_state, ROUND(AVG(oi.freight_value)::numeric, 2) AS avg_freight
+      FROM order_items oi
+      JOIN orders o ON o.order_id = oi.order_id
+      JOIN customers c ON c.customer_id = o.customer_id
+      GROUP BY c.customer_state
+      ORDER BY avg_freight DESC
+      LIMIT 5;
+    notes: Join items -> orders -> customers to reach the state.
+
+  - id: M10
+    level: medium
+    question: How many customers placed more than one order?
+    sql: |
+      SELECT COUNT(*) AS repeat_customers
+      FROM (
+        SELECT c.customer_unique_id
+        FROM orders o
+        JOIN customers c ON c.customer_id = o.customer_id
+        GROUP BY c.customer_unique_id
+        HAVING COUNT(*) > 1
+      ) t;
+    notes: Needs customer_unique_id and HAVING.
+
+  - id: M11
+    level: medium
+    question: What percentage of reviews are 5 stars?
+    sql: |
+      SELECT ROUND(100.0 * SUM(CASE WHEN review_score = 5 THEN 1 ELSE 0 END) / COUNT(*), 2) AS five_star_pct
+      FROM order_reviews;
+    notes: Conditional count divided by total.
+
+  - id: M12
+    level: medium
+    question: On average, how many installments do customers choose when paying by credit card?
+    sql: |
+      SELECT ROUND(AVG(payment_installments)::numeric, 2) AS avg_installments
+      FROM order_payments
+      WHERE payment_type = 'credit_card';
+    notes: Filter on a category value.
+
+  # ---------------- HARD: multi-step logic, window functions ----------------
+  - id: H01
+    level: hard
+    question: Which product category has the most late deliveries, and what is the average review score for those late orders?
+    sql: |
+      WITH late AS (
+        SELECT DISTINCT o.order_id,
+               COALESCE(t.product_category_name_english, p.product_category_name, 'unknown') AS category
+        FROM orders o
+        JOIN order_items oi ON oi.order_id = o.order_id
+        JOIN products p ON p.product_id = oi.product_id
+        LEFT JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name
+        WHERE o.order_status = 'delivered'
+          AND o.order_delivered_customer_date > o.order_estimated_delivery_date
+      )
+      SELECT l.category,
+             COUNT(DISTINCT l.order_id) AS late_orders,
+             ROUND(AVG(r.review_score)::numeric, 2) AS avg_review_late
+      FROM late l
+      LEFT JOIN order_reviews r ON r.order_id = l.order_id
+      GROUP BY l.category
+      ORDER BY late_orders DESC
+      LIMIT 1;
+    notes: Combines delivery logic, category join and reviews; avoids double counting.
+
+  - id: H02
+    level: hard
+    question: Do late deliveries get worse reviews than on-time deliveries?
+    sql: |
+      SELECT CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date
+                  THEN 'late' ELSE 'on_time' END AS delivery,
+             COUNT(*) AS reviews,
+             ROUND(AVG(r.review_score)::numeric, 2) AS avg_review
+      FROM orders o
+      JOIN order_reviews r ON r.order_id = o.order_id
+      WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date IS NOT NULL
+      GROUP BY 1
+      ORDER BY 1;
+    notes: The answer must compare both groups, not just one number.
+
+  - id: H03
+    level: hard
+    question: What was the month-over-month revenue growth from January to August 2018?
+    sql: |
+      WITH m AS (
+        SELECT DATE_TRUNC('month', o.order_purchase_timestamp)::date AS month,
+               SUM(p.payment_value) AS revenue
+        FROM orders o
+        JOIN order_payments p ON p.order_id = o.order_id
+        WHERE o.order_purchase_timestamp >= '2018-01-01' AND o.order_purchase_timestamp < '2018-09-01'
+        GROUP BY 1
+      )
+      SELECT month,
+             ROUND(revenue::numeric, 2) AS revenue,
+             ROUND((100.0 * (revenue - LAG(revenue) OVER (ORDER BY month))
+                    / LAG(revenue) OVER (ORDER BY month))::numeric, 2) AS growth_pct
+      FROM m
+      ORDER BY month;
+    notes: Window function LAG; first month has no growth value.
+
+  - id: H04
+    level: hard
+    question: What is the top-selling product category (by item revenue) in each customer state?
+    sql: |
+      WITH s AS (
+        SELECT c.customer_state,
+               COALESCE(t.product_category_name_english, p.product_category_name, 'unknown') AS category,
+               SUM(oi.price) AS sales
+        FROM order_items oi
+        JOIN orders o ON o.order_id = oi.order_id
+        JOIN customers c ON c.customer_id = o.customer_id
+        JOIN products p ON p.product_id = oi.product_id
+        LEFT JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name
+        GROUP BY 1, 2
+      ),
+      ranked AS (
+        SELECT *, ROW_NUMBER() OVER (PARTITION BY customer_state ORDER BY sales DESC) AS rn
+        FROM s
+      )
+      SELECT customer_state, category, ROUND(sales::numeric, 2) AS sales
+      FROM ranked
+      WHERE rn = 1
+      ORDER BY customer_state;
+    notes: Top-1 per group with ROW_NUMBER and PARTITION BY.
+
+  - id: H05
+    level: hard
+    question: Which 3 customer states have the slowest average delivery, and how many days early or late are they compared to the estimate?
+    sql: |
+      SELECT c.customer_state,
+             ROUND(AVG(EXTRACT(EPOCH FROM (o.order_delivered_customer_date - o.order_purchase_timestamp)) / 86400)::numeric, 1)
+               AS avg_delivery_days,
+             ROUND(AVG(EXTRACT(EPOCH FROM (o.order_delivered_customer_date - o.order_estimated_delivery_date)) / 86400)::numeric, 1)
+               AS avg_days_vs_estimate
+      FROM orders o
+      JOIN customers c ON c.customer_id = o.customer_id
+      WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date IS NOT NULL
+      GROUP BY c.customer_state
+      ORDER BY avg_delivery_days DESC
+      LIMIT 3;
+    notes: Negative avg_days_vs_estimate means orders arrive before the estimate.
+
+  - id: H06
+    level: hard
+    question: Among sellers with at least 50 orders, which 5 have the lowest average review score?
+    sql: |
+      WITH seller_orders AS (
+        SELECT DISTINCT oi.seller_id, oi.order_id FROM order_items oi
+      )
+      SELECT so.seller_id,
+             COUNT(DISTINCT so.order_id) AS orders,
+             ROUND(AVG(r.review_score)::numeric, 2) AS avg_review
+      FROM seller_orders so
+      JOIN order_reviews r ON r.order_id = so.order_id
+      GROUP BY so.seller_id
+      HAVING COUNT(DISTINCT so.order_id) >= 50
+      ORDER BY avg_review ASC
+      LIMIT 5;
+    notes: Minimum-volume filter with HAVING; one row per seller-order to avoid double counting.
+
+  - id: H07
+    level: hard
+    question: Show the running total of orders by month during 2017.
+    sql: |
+      WITH m AS (
+        SELECT DATE_TRUNC('month', order_purchase_timestamp)::date AS month, COUNT(*) AS orders
+        FROM orders
+        WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017
+        GROUP BY 1
+      )
+      SELECT month, orders, SUM(orders) OVER (ORDER BY month) AS running_total
+      FROM m
+      ORDER BY month;
+    notes: Cumulative sum with a window function.
+
+  - id: H08
+    level: hard
+    question: What percentage of total sales comes from the top 10% of sellers?
+    sql: |
+      WITH s AS (
+        SELECT seller_id, SUM(price) AS sales FROM order_items GROUP BY seller_id
+      ),
+      r AS (
+        SELECT sales, NTILE(10) OVER (ORDER BY sales DESC) AS decile FROM s
+      )
+      SELECT ROUND((100.0 * SUM(sales) FILTER (WHERE decile = 1) / SUM(sales))::numeric, 2) AS top10pct_share
+      FROM r;
+    notes: NTILE splits sellers into 10 equal groups; measures how concentrated sales are.
