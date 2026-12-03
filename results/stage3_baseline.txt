@@ -1,0 +1,152 @@
+
+[CORRECT] E01 How many orders are there in total?
+  SQL:      SELECT COUNT(*) AS total_orders FROM orders;
+  Got:      [[99441]]
+  Expected: [[99441]]
+
+[CORRECT] E02 How many unique customers does the store have?
+  SQL:      SELECT COUNT(DISTINCT customer_unique_id) AS unique_customers FROM customers;
+  Got:      [[96096]]
+  Expected: [[96096]]
+
+[CORRECT] E03 How many sellers are on the platform?
+  SQL:      SELECT COUNT(DISTINCT seller_id) AS seller_count FROM sellers;
+  Got:      [[3095]]
+  Expected: [[3095]]
+
+[CORRECT] E04 How many orders are in each order status?
+  SQL:      SELECT order_status, COUNT(*) AS order_count FROM orders GROUP BY order_status ORDER BY order_status;
+  Got:      [['approved', 2], ['canceled', 625], ['created', 5]]
+  Expected: [['delivered', 96478], ['shipped', 1107], ['canceled', 625]]
+
+[CORRECT] E05 What is the most common payment type?
+  SQL:      SELECT payment_type, COUNT(*) AS payment_count FROM order_payments GROUP BY payment_type ORDER BY payment_count DESC LIMIT 1;
+  Got:      [['credit_card', 76795]]
+  Expected: [['credit_card', 76795]]
+
+[CORRECT] E06 What is the average review score?
+  SQL:      SELECT ROUND(AVG(review_score)::numeric, 2) AS average_review_score FROM order_reviews;
+  Got:      [[Decimal('4.09')]]
+  Expected: [['4.09']]
+
+[CORRECT] E07 Which state has the most customers?
+  SQL:      SELECT customer_state, COUNT(DISTINCT customer_unique_id) AS customer_count FROM customers GROUP BY customer_state ORDER BY customer_count DESC LIMIT 1;
+  Got:      [['SP', 40302]]
+  Expected: [['SP', 40302]]
+
+[CORRECT] E08 How many orders were placed in 2017?
+  SQL:      SELECT COUNT(*) AS orders_2017 FROM orders WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017;
+  Got:      [[45101]]
+  Expected: [[45101]]
+
+[DIFFERENT] E09 What is the average price of an item sold?
+  SQL:      SELECT ROUND(AVG(oi.price)::numeric, 2) AS average_item_price FROM order_items oi JOIN orders o ON oi.order_id = o.order_id WHERE o.order_status = 'delivered';
+  Got:      [[Decimal('119.98')]]
+  Expected: [['120.65']]
+
+[DIFFERENT] E10 How many product categories are there?
+  SQL:      SELECT COUNT(DISTINCT pct.product_category_name_english) AS category_count FROM product_category_name_translation pct JOIN products p ON p.product_category_name = pct.product_category_name;
+  Got:      [[71]]
+  Expected: [[73]]
+
+[CORRECT] M01 What are the top 5 product categories by number of items sold?
+  SQL:      SELECT pct.product_category_name_english AS category, COUNT(oi.order_item_id) AS items_sold FROM order_items oi JOIN products p ON oi.product_id = p.product_id JOIN product_category_name_translation p
+  Got:      [['bed_bath_table', 11115], ['health_beauty', 9670], ['sports_leisure', 8641]]
+  Expected: [['bed_bath_table', 11115], ['health_beauty', 9670], ['sports_leisure', 8641]]
+
+[CORRECT] M02 What was the total revenue in each year?
+  SQL:      SELECT EXTRACT(YEAR FROM o.order_purchase_timestamp)::int AS year, ROUND(SUM(p.payment_value)::numeric, 2) AS total_revenue FROM orders o JOIN order_payments p ON o.order_id = p.order_id GROUP BY year
+  Got:      [[2016, Decimal('59362.34')], [2017, Decimal('7249746.73')], [2018, Decimal('8699763.05')]]
+  Expected: [[2016, '59362.34'], [2017, '7249746.73'], [2018, '8699763.05']]
+
+[CORRECT] M03 Which month had the most orders?
+  SQL:      SELECT to_char(date_trunc('month', order_purchase_timestamp), 'YYYY-MM') AS month, COUNT(*) AS orders_count FROM orders GROUP BY month ORDER BY orders_count DESC LIMIT 1;
+  Got:      [['2017-11', 7544]]
+  Expected: [['2017-11-01', 7544]]
+
+[CORRECT] M04 What is the average delivery time in days for delivered orders?
+  SQL:      SELECT ROUND( AVG( EXTRACT(EPOCH FROM (order_delivered_customer_date - order_purchase_timestamp)) / 86400 ), 2 ) AS avg_delivery_time_days FROM orders WHERE order_status = 'delivered' AND order_delive
+  Got:      [[Decimal('12.56')]]
+  Expected: [['12.6']]
+
+[CORRECT] M05 What percentage of delivered orders arrived late?
+  SQL:      SELECT ROUND( 100.0 * SUM( CASE WHEN order_delivered_customer_date > order_estimated_delivery_date THEN 1 ELSE 0 END ) / COUNT(*), 2 ) AS late_delivery_percentage FROM orders WHERE order_status = 'del
+  Got:      [[Decimal('8.11')]]
+  Expected: [['8.11']]
+
+[CORRECT] M06 Which 5 cities have the most sellers?
+  SQL:      SELECT seller_city, COUNT(*) AS seller_count FROM sellers GROUP BY seller_city ORDER BY seller_count DESC LIMIT 5;
+  Got:      [['sao paulo', 694], ['curitiba', 127], ['rio de janeiro', 96]]
+  Expected: [['sao paulo', 694], ['curitiba', 127], ['rio de janeiro', 96]]
+
+[CORRECT] M07 What is the average payment value for each payment type?
+  SQL:      SELECT payment_type, ROUND(AVG(payment_value)::numeric, 2) AS average_payment_value FROM order_payments GROUP BY payment_type;
+  Got:      [['not_defined', Decimal('0.00')], ['boleto', Decimal('145.03')], ['debit_card', Decimal('142.57')]]
+  Expected: [['credit_card', '163.32'], ['boleto', '145.03'], ['debit_card', '142.57']]
+
+[DIFFERENT] M08 Who are the top 10 sellers by sales revenue?
+  SQL:      SELECT oi.seller_id, ROUND(SUM(op.payment_value)::numeric, 2) AS revenue FROM order_items AS oi JOIN order_payments AS op ON oi.order_id = op.order_id GROUP BY oi.seller_id ORDER BY revenue DESC LIMIT
+  Got:      [['7c67e1448b00f6e969d365cea6b010ab', Decimal('507166.91')], ['1025f0e2d44d7041d6cf58b6550e0bfa', Decimal('308222.04')], ['4a3ca9315b744ce9f8e9374361493884', Decimal('301245.27')]]
+  Expected: [['4869f7a5dfa277a7dca6462dcf3b52b2', '229472.63'], ['53243585a1d6dc2643021fd1853d8905', '222776.05'], ['4a3ca9315b744ce9f8e9374361493884', '200472.92']]
+
+[ERROR: (psycopg.errors.UndefinedFunction) function round(double precision, integer) does not exist] M09 Which 5 customer states pay the highest average shipping (freight) cost per item?
+  SQL:      SELECT c.customer_state, ROUND(AVG(oi.freight_value), 2) AS avg_freight_per_item FROM orders o JOIN customers c ON o.customer_id = c.customer_id JOIN order_items oi ON o.order_id = oi.order_id GROUP B
+  Got:      []
+  Expected: [['RR', '42.98'], ['PB', '42.72'], ['RO', '41.07']]
+
+[CORRECT] M10 How many customers placed more than one order?
+  SQL:      SELECT COUNT(*) AS customers_with_multiple_orders FROM ( SELECT c.customer_unique_id FROM orders o JOIN customers c ON o.customer_id = c.customer_id GROUP BY c.customer_unique_id HAVING COUNT(o.order_
+  Got:      [[2997]]
+  Expected: [[2997]]
+
+[CORRECT] M11 What percentage of reviews are 5 stars?
+  SQL:      SELECT ROUND( 100.0 * SUM(CASE WHEN review_score = 5 THEN 1 ELSE 0 END)::numeric / COUNT(*)::numeric, 2 ) AS pct_5_star FROM order_reviews;
+  Got:      [[Decimal('57.78')]]
+  Expected: [['57.78']]
+
+[CORRECT] M12 On average, how many installments do customers choose when paying by credit card?
+  SQL:      SELECT ROUND(AVG(payment_installments)::numeric, 2) AS avg_installments FROM order_payments WHERE payment_type = 'credit_card';
+  Got:      [[Decimal('3.51')]]
+  Expected: [['3.51']]
+
+[DIFFERENT] H01 Which product category has the most late deliveries, and what is the average review score for those late orders?
+  SQL:      WITH late_orders AS ( SELECT o.order_id FROM orders o WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date > o.order_estimated_delivery_date ), late_items AS ( SELECT lo.order_id, p.
+  Got:      [['bed_bath_table', Decimal('2.50')]]
+  Expected: [['bed_bath_table', 811, '2.50']]
+
+[DIFFERENT] H02 Do late deliveries get worse reviews than on-time deliveries?
+  SQL:      SELECT CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date THEN 'Late' ELSE 'On-time' END AS delivery_status, ROUND(AVG(r.review_score)::numeric, 2) AS avg_review_score, COUNT(
+  Got:      [['Late', Decimal('2.57'), 7700], ['On-time', Decimal('4.29'), 88661]]
+  Expected: [['late', 7700, '2.57'], ['on_time', 88653, '4.29']]
+
+[ERROR: (psycopg.errors.UndefinedFunction) function round(double precision, integer) does not exist] H03 What was the month-over-month revenue growth from January to August 2018?
+  SQL:      WITH monthly_rev AS ( SELECT date_trunc('month', o.order_purchase_timestamp) AS month_start, round(SUM(p.payment_value), 2) AS revenue FROM orders o JOIN order_payments p ON o.order_id = p.order_id WH
+  Got:      []
+  Expected: [['2018-01-01', '1115004.18', None], ['2018-02-01', '992463.34', '-10.99'], ['2018-03-01', '1159652.12', '16.85']]
+
+[ERROR: (psycopg.errors.UndefinedFunction) function round(double precision, integer) does not exist] H04 What is the top-selling product category (by item revenue) in each customer state?
+  SQL:      WITH revenue_by_state_cat AS ( SELECT c.customer_state, pct.product_category_name_english AS category, SUM(oi.price) AS revenue FROM orders o JOIN customers c ON o.customer_id = c.customer_id JOIN ord
+  Got:      []
+  Expected: [['AC', 'sports_leisure', '1677.46'], ['AL', 'health_beauty', '12780.26'], ['AM', 'health_beauty', '2776.03']]
+
+[DIFFERENT] H05 Which 3 customer states have the slowest average delivery, and how many days early or late are they compared to the estimate?
+  SQL:      SELECT c.customer_state, ROUND( AVG( EXTRACT(EPOCH FROM (o.order_delivered_customer_date - o.order_estimated_delivery_date)) / 86400 ), 2 ) AS avg_days_early_or_late FROM orders o JOIN customers c ON 
+  Got:      [['AL', Decimal('-8.03')], ['MA', Decimal('-8.89')], ['SE', Decimal('-9.33')]]
+  Expected: [['RR', '29.4', '-16.6'], ['AP', '27.2', '-19.1'], ['AM', '26.4', '-18.9']]
+
+[DIFFERENT] H06 Among sellers with at least 50 orders, which 5 have the lowest average review score?
+  SQL:      SELECT oi.seller_id, COUNT(DISTINCT oi.order_id) AS total_orders, ROUND(AVG(rev.review_score)::numeric, 2) AS avg_review_score FROM order_items AS oi JOIN order_reviews AS rev ON oi.order_id = rev.ord
+  Got:      [['1ca7077d890b907f89be8c954a02686a', 114, Decimal('2.20')], ['2eb70248d66e0e3ef83659f71b244378', 198, Decimal('2.71')], ['54965bbe3e4f07ae045b90b0b8541f52', 74, Decimal('2.94')]]
+  Expected: [['1ca7077d890b907f89be8c954a02686a', 114, '2.33'], ['2eb70248d66e0e3ef83659f71b244378', 198, '2.69'], ['54965bbe3e4f07ae045b90b0b8541f52', 74, '3.00']]
+
+[CORRECT] H07 Show the running total of orders by month during 2017.
+  SQL:      SELECT to_char(month_start, 'YYYY-MM') AS month, COUNT(*) AS orders_in_month, SUM(COUNT(*)) OVER (ORDER BY month_start ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total_orders FROM ( 
+  Got:      [['2017-01', 800, Decimal('800')], ['2017-02', 1780, Decimal('2580')], ['2017-03', 2682, Decimal('5262')]]
+  Expected: [['2017-01-01', 800, '800'], ['2017-02-01', 1780, '2580'], ['2017-03-01', 2682, '5262']]
+
+[ERROR: (psycopg.errors.UndefinedFunction) function round(double precision, integer) does not exist] H08 What percentage of total sales comes from the top 10% of sellers?
+  SQL:      WITH seller_sales AS ( SELECT oi.seller_id, SUM(op.payment_value) AS total_sales FROM order_items oi JOIN order_payments op ON oi.order_id = op.order_id GROUP BY oi.seller_id ), total_sales AS ( SELEC
+  Got:      []
+  Expected: [['67.56']]
+
+Score: 19/30 exactly matched
