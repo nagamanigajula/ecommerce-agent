@@ -38,7 +38,7 @@ def main() -> None:
 
         # Columns with dates are stored as real timestamps, so SQL date functions work.
         for col in df.columns:
-            if "date" in col or "timestamp" in col:
+            if "date" in col or "timestamp" in col or col.endswith("_at"):
                 df[col] = pd.to_datetime(df[col], errors="coerce")
 
         name = table_name(csv_path)
