@@ -1,0 +1,340 @@
+
+E01 How many orders are there in total?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "orders"})
+  <- Table orders Columns: - order_id (text) - customer_id (text) - order_status (text) - order_purchase_timestamp (timestamp without time zone) - order_ap
+  -> run_sql({"query": "SELECT COUNT(*) AS total_orders FROM orders;"})
+  <- total_orders 99441 (1 rows)
+  [CORRECT] got [[99441]]  expected [[99441]]
+
+E02 How many unique customers does the store have?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "customers"})
+  <- Table customers Columns: - customer_id (text) - customer_unique_id (text) - customer_zip_code_prefix (bigint) - customer_city (text) - customer_state 
+  -> run_sql({"query": "SELECT COUNT(DISTINCT customer_unique_id) AS unique_customers FROM customers;"})
+  <- unique_customers 96096 (1 rows)
+  [CORRECT] got [[96096]]  expected [[96096]]
+
+E03 How many sellers are on the platform?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "sellers"})
+  <- Table sellers Columns: - seller_id (text) - seller_zip_code_prefix (bigint) - seller_city (text) - seller_state (text) Sample rows: seller_id | seller
+  -> run_sql({"query": "SELECT COUNT(*) AS seller_count FROM sellers;"})
+  <- seller_count 3095 (1 rows)
+  [CORRECT] got [[3095]]  expected [[3095]]
+
+E04 How many orders are in each order status?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "orders"})
+  <- Table orders Columns: - order_id (text) - customer_id (text) - order_status (text) - order_purchase_timestamp (timestamp without time zone) - order_ap
+  -> run_sql({"query": "SELECT order_status, COUNT(*) AS order_count FROM orders GROUP BY order_status ORDER BY order_status;"})
+  <- order_status | order_count approved | 2 canceled | 625 created | 5 delivered | 96478 invoiced | 314 processing | 301 shipped | 1107 unavailable | 609 
+  [CORRECT] got [['approved', 2], ['canceled', 625]]  expected [['delivered', 96478], ['shipped', 1107]]
+
+E05 What is the most common payment type?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "order_payments"})
+  <- Table order_payments Columns: - order_id (text) - payment_sequential (bigint) - payment_type (text) - payment_installments (bigint) - payment_value (d
+  -> run_sql({"query": "SELECT payment_type, COUNT(*) AS cnt FROM order_payments GROUP BY payment_type ORDER BY cnt DESC LIMIT 1;"})
+  <- payment_type | cnt credit_card | 76795 (1 rows)
+  [CORRECT] got [['credit_card', 76795]]  expected [['credit_card', 76795]]
+
+E06 What is the average review score?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "order_reviews"})
+  <- Table order_reviews Columns: - review_id (text) - order_id (text) - review_score (bigint) - review_comment_title (text) - review_comment_message (text
+  -> run_sql({"query": "SELECT ROUND(AVG(review_score)::numeric, 2) AS avg_review_score FROM order_reviews;"})
+  <- avg_review_score 4.09 (1 rows)
+  [CORRECT] got [[Decimal('4.09')]]  expected [['4.09']]
+
+E07 Which state has the most customers?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "customers"})
+  <- Table customers Columns: - customer_id (text) - customer_unique_id (text) - customer_zip_code_prefix (bigint) - customer_city (text) - customer_state 
+  -> run_sql({"query": "SELECT customer_state, COUNT(DISTINCT customer_unique_id) AS num_customers\nFROM customers\nGROUP BY customer_state\nORDER BY num_customers)
+  <- customer_state | num_customers SP | 40302 (1 rows)
+  [CORRECT] got [['SP', 40302]]  expected [['SP', 40302]]
+
+E08 How many orders were placed in 2017?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "orders"})
+  <- Table orders Columns: - order_id (text) - customer_id (text) - order_status (text) - order_purchase_timestamp (timestamp without time zone) - order_ap
+  -> run_sql({"query": "SELECT COUNT(*) AS orders_2017 FROM orders WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017;"})
+  <- orders_2017 45101 (1 rows)
+  [CORRECT] got [[45101]]  expected [[45101]]
+
+E09 What is the average price of an item sold?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "order_items"})
+  <- Table order_items Columns: - order_id (text) - order_item_id (bigint) - product_id (text) - seller_id (text) - shipping_limit_date (timestamp without 
+  -> run_sql({"query": "SELECT ROUND(AVG(price)::numeric, 2) AS avg_item_price FROM order_items;"})
+  <- avg_item_price 120.65 (1 rows)
+  [CORRECT] got [[Decimal('120.65')]]  expected [['120.65']]
+
+E10 How many product categories are there?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "product_category_name_translation"})
+  <- Table product_category_name_translation Columns: - product_category_name (text) - product_category_name_english (text) Sample rows: product_category_n
+  -> run_sql({"query": "SELECT COUNT(DISTINCT product_category_name) AS category_count FROM product_category_name_translation;"})
+  <- category_count 71 (1 rows)
+  [DIFFERENT] got [[71]]  expected [[73]]
+
+M01 What are the top 5 product categories by number of items sold?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "order_items"})
+  <- Table order_items Columns: - order_id (text) - order_item_id (bigint) - product_id (text) - seller_id (text) - shipping_limit_date (timestamp without 
+  -> describe_table({"table_name": "products"})
+  <- Table products Columns: - product_id (text) - product_category_name (text) - product_name_lenght (double precision) - product_description_lenght (doub
+  -> describe_table({"table_name": "product_category_name_translation"})
+  <- Table product_category_name_translation Columns: - product_category_name (text) - product_category_name_english (text) Sample rows: product_category_n
+  -> run_sql({"query": "SELECT pcnt.product_category_name_english AS category,\n COUNT(*) AS items_sold\nFROM order_items oi\nJOIN products p ON oi.product_id = p.)
+  <- category | items_sold bed_bath_table | 11115 health_beauty | 9670 sports_leisure | 8641 furniture_decor | 8334 computers_accessories | 7827 (5 rows)
+  [CORRECT] got [['bed_bath_table', 11115], ['health_beauty', 9670]]  expected [['bed_bath_table', 11115], ['health_beauty', 9670]]
+
+M02 What was the total revenue in each year?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "orders"})
+  <- Table orders Columns: - order_id (text) - customer_id (text) - order_status (text) - order_purchase_timestamp (timestamp without time zone) - order_ap
+  -> describe_table({"table_name": "order_payments"})
+  <- Table order_payments Columns: - order_id (text) - payment_sequential (bigint) - payment_type (text) - payment_installments (bigint) - payment_value (d
+  -> run_sql({"query": "SELECT EXTRACT(YEAR FROM o.order_purchase_timestamp) AS year,\n ROUND(SUM(p.payment_value)::numeric, 2) AS total_revenue\nFROM orders o\nJO)
+  <- year | total_revenue 2016 | 59362.34 2017 | 7249746.73 2018 | 8699763.05 (3 rows)
+  [CORRECT] got [[Decimal('2016'), Decimal('59362.34')], [Decimal('2017'), Decimal('7249746.73')]]  expected [[2016, '59362.34'], [2017, '7249746.73']]
+
+M03 Which month had the most orders?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "orders"})
+  <- Table orders Columns: - order_id (text) - customer_id (text) - order_status (text) - order_purchase_timestamp (timestamp without time zone) - order_ap
+  -> run_sql({"query": "SELECT to_char(date_trunc('month', order_purchase_timestamp), 'YYYY-MM') AS month, COUNT(*) AS orders_count\nFROM orders\nGROUP BY month\nO)
+  <- month | orders_count 2017-11 | 7544 (1 rows)
+  [CORRECT] got [['2017-11', 7544]]  expected [['2017-11-01', 7544]]
+
+M04 What is the average delivery time in days for delivered orders?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "orders"})
+  <- Table orders Columns: - order_id (text) - customer_id (text) - order_status (text) - order_purchase_timestamp (timestamp without time zone) - order_ap
+  -> run_sql({"query": "SELECT ROUND(AVG(EXTRACT(EPOCH FROM (order_delivered_customer_date - order_purchase_timestamp)) / 86400)::numeric, 2) AS avg_delivery_days\)
+  <- avg_delivery_days 12.56 (1 rows)
+  [CORRECT] got [[Decimal('12.56')]]  expected [['12.6']]
+
+M05 What percentage of delivered orders arrived late?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "orders"})
+  <- Table orders Columns: - order_id (text) - customer_id (text) - order_status (text) - order_purchase_timestamp (timestamp without time zone) - order_ap
+  -> run_sql({"query": "SELECT COUNT(*) AS total_delivered,\n COUNT(*) FILTER (WHERE order_delivered_customer_date > order_estimated_delivery_date) AS late_deliver)
+  <- total_delivered | late_delivered 96478 | 7826 (1 rows)
+  -> run_sql({"query": "SELECT ROUND(100.0 * 7826 / 96478, 2) AS late_percentage;"})
+  <- late_percentage 8.11 (1 rows)
+  [CORRECT] got [[Decimal('8.11')]]  expected [['8.11']]
+
+M06 Which 5 cities have the most sellers?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "sellers"})
+  <- Table sellers Columns: - seller_id (text) - seller_zip_code_prefix (bigint) - seller_city (text) - seller_state (text) Sample rows: seller_id | seller
+  -> run_sql({"query": "SELECT seller_city, COUNT(*) AS seller_count\nFROM sellers\nGROUP BY seller_city\nORDER BY seller_count DESC\nLIMIT 5;"})
+  <- seller_city | seller_count sao paulo | 694 curitiba | 127 rio de janeiro | 96 belo horizonte | 68 ribeirao preto | 52 (5 rows)
+  [CORRECT] got [['sao paulo', 694], ['curitiba', 127]]  expected [['sao paulo', 694], ['curitiba', 127]]
+
+M07 What is the average payment value for each payment type?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "order_payments"})
+  <- Table order_payments Columns: - order_id (text) - payment_sequential (bigint) - payment_type (text) - payment_installments (bigint) - payment_value (d
+  -> run_sql({"query": "SELECT payment_type, ROUND(AVG(payment_value)::numeric, 2) AS avg_payment_value\nFROM order_payments\nGROUP BY payment_type;"})
+  <- payment_type | avg_payment_value not_defined | 0.00 boleto | 145.03 debit_card | 142.57 voucher | 65.70 credit_card | 163.32 (5 rows)
+  [CORRECT] got [['not_defined', Decimal('0.00')], ['boleto', Decimal('145.03')]]  expected [['credit_card', '163.32'], ['boleto', '145.03']]
+
+M08 Who are the top 10 sellers by sales revenue?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "orders"})
+  <- Table orders Columns: - order_id (text) - customer_id (text) - order_status (text) - order_purchase_timestamp (timestamp without time zone) - order_ap
+  -> describe_table({"table_name": "sellers"})
+  <- Table sellers Columns: - seller_id (text) - seller_zip_code_prefix (bigint) - seller_city (text) - seller_state (text) Sample rows: seller_id | seller
+  -> describe_table({"table_name": "order_items"})
+  <- Table order_items Columns: - order_id (text) - order_item_id (bigint) - product_id (text) - seller_id (text) - shipping_limit_date (timestamp without 
+  -> describe_table({"table_name": "order_payments"})
+  <- Table order_payments Columns: - order_id (text) - payment_sequential (bigint) - payment_type (text) - payment_installments (bigint) - payment_value (d
+  -> run_sql({"query": "WITH distinct_seller_orders AS (\n SELECT DISTINCT order_id, seller_id\n FROM order_items\n)\nSELECT ds.seller_id, ROUND(SUM(op.payment_val)
+  <- seller_id | revenue 4869f7a5dfa277a7dca6462dcf3b52b2 | 253369.17 4a3ca9315b744ce9f8e9374361493884 | 248763.96 7c67e1448b00f6e969d365cea6b010ab | 24116
+  -> run_sql({"query": "WITH distinct_seller_orders AS (\n SELECT DISTINCT order_id, seller_id\n FROM order_items\n)\nSELECT s.seller_id, s.seller_city, s.seller_s)
+  <- seller_id | seller_city | seller_state | revenue 4869f7a5dfa277a7dca6462dcf3b52b2 | guariba | SP | 253369.17 4a3ca9315b744ce9f8e9374361493884 | ibitin
+  [DIFFERENT] got [['4869f7a5dfa277a7dca6462dcf3b52b2', 'guariba', 'SP', Decimal('253369.17')], ['4a3ca9315b744ce9f8e9374361493884', 'ibitinga', 'SP', Decimal('248763.96')]]  expected [['4869f7a5dfa277a7dca6462dcf3b52b2', '229472.63'], ['53243585a1d6dc2643021fd1853d8905', '222776.05']]
+
+M09 Which 5 customer states pay the highest average shipping (freight) cost per item?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "order_items"})
+  <- Table order_items Columns: - order_id (text) - order_item_id (bigint) - product_id (text) - seller_id (text) - shipping_limit_date (timestamp without 
+  -> describe_table({"table_name": "orders"})
+  <- Table orders Columns: - order_id (text) - customer_id (text) - order_status (text) - order_purchase_timestamp (timestamp without time zone) - order_ap
+  -> describe_table({"table_name": "customers"})
+  <- Table customers Columns: - customer_id (text) - customer_unique_id (text) - customer_zip_code_prefix (bigint) - customer_city (text) - customer_state 
+  -> run_sql({"query": "SELECT c.customer_state,\n ROUND(AVG(oi.freight_value)::numeric, 2) AS avg_freight_per_item\nFROM order_items oi\nJOIN orders o ON oi.order)
+  <- customer_state | avg_freight_per_item RR | 42.98 PB | 42.72 RO | 41.07 AC | 40.07 PI | 39.15 (5 rows)
+  [CORRECT] got [['RR', Decimal('42.98')], ['PB', Decimal('42.72')]]  expected [['RR', '42.98'], ['PB', '42.72']]
+
+M10 How many customers placed more than one order?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "orders"})
+  <- Table orders Columns: - order_id (text) - customer_id (text) - order_status (text) - order_purchase_timestamp (timestamp without time zone) - order_ap
+  -> run_sql({"query": "SELECT COUNT(*) AS customers_multiple_orders FROM (\n SELECT customer_id\n FROM orders\n GROUP BY customer_id\n HAVING COUNT(*) > 1\n) sub;)
+  <- customers_multiple_orders 0 (1 rows)
+  -> describe_table({"table_name": "customers"})
+  <- Table customers Columns: - customer_id (text) - customer_unique_id (text) - customer_zip_code_prefix (bigint) - customer_city (text) - customer_state 
+  -> run_sql({"query": "SELECT COUNT(*) AS customers_multiple_orders FROM (\n SELECT c.customer_unique_id\n FROM orders o\n JOIN customers c ON o.customer_id = c.c)
+  <- customers_multiple_orders 2997 (1 rows)
+  [CORRECT] got [[2997]]  expected [[2997]]
+
+M11 What percentage of reviews are 5 stars?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "order_reviews"})
+  <- Table order_reviews Columns: - review_id (text) - order_id (text) - review_score (bigint) - review_comment_title (text) - review_comment_message (text
+  -> run_sql({"query": "SELECT ROUND(100.0 * SUM(CASE WHEN review_score = 5 THEN 1 ELSE 0 END) / COUNT(*), 2) AS pct_5_star FROM order_reviews;"})
+  <- pct_5_star 57.78 (1 rows)
+  [CORRECT] got [[Decimal('57.78')]]  expected [['57.78']]
+
+M12 On average, how many installments do customers choose when paying by credit card?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "order_payments"})
+  <- Table order_payments Columns: - order_id (text) - payment_sequential (bigint) - payment_type (text) - payment_installments (bigint) - payment_value (d
+  -> run_sql({"query": "SELECT ROUND(AVG(payment_installments)::numeric,2) AS avg_installments FROM order_payments WHERE payment_type = 'credit_card';"})
+  <- avg_installments 3.51 (1 rows)
+  [CORRECT] got [[Decimal('3.51')]]  expected [['3.51']]
+
+H01 Which product category has the most late deliveries, and what is the average review score for those late orders?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "orders"})
+  <- Table orders Columns: - order_id (text) - customer_id (text) - order_status (text) - order_purchase_timestamp (timestamp without time zone) - order_ap
+  -> describe_table({"table_name": "order_reviews"})
+  <- Table order_reviews Columns: - review_id (text) - order_id (text) - review_score (bigint) - review_comment_title (text) - review_comment_message (text
+  -> describe_table({"table_name": "order_items"})
+  <- Table order_items Columns: - order_id (text) - order_item_id (bigint) - product_id (text) - seller_id (text) - shipping_limit_date (timestamp without 
+  -> describe_table({"table_name": "products"})
+  <- Table products Columns: - product_id (text) - product_category_name (text) - product_name_lenght (double precision) - product_description_lenght (doub
+  -> describe_table({"table_name": "product_category_name_translation"})
+  <- Table product_category_name_translation Columns: - product_category_name (text) - product_category_name_english (text) Sample rows: product_category_n
+  -> run_sql({"query": "WITH late_orders AS (\n SELECT o.order_id\n FROM orders o\n WHERE o.order_status = 'delivered'\n AND o.order_delivered_customer_date > o.or)
+  <- category | late_deliveries | avg_review_score bed_bath_table | 933 | 3.00 (1 rows)
+  -> run_sql({"query": "WITH late_orders AS (\n SELECT o.order_id, o.order_delivered_customer_date, o.order_estimated_delivery_date\n FROM orders o\n WHERE o.order)
+  <- category | late_deliveries | avg_review_score bed_bath_table | 811 | 2.50 (1 rows)
+  [CORRECT] got [['bed_bath_table', 811, Decimal('2.50')]]  expected [['bed_bath_table', 811, '2.50']]
+
+H02 Do late deliveries get worse reviews than on-time deliveries?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "orders"})
+  <- Table orders Columns: - order_id (text) - customer_id (text) - order_status (text) - order_purchase_timestamp (timestamp without time zone) - order_ap
+  -> describe_table({"table_name": "order_reviews"})
+  <- Table order_reviews Columns: - review_id (text) - order_id (text) - review_score (bigint) - review_comment_title (text) - review_comment_message (text
+  -> run_sql({"query": "WITH reviewed_orders AS (\n SELECT o.order_id,\n CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date THEN 'late' EL)
+  <- delivery_status | num_orders | avg_review_score late | 7700 | 2.57 on_time | 88653 | 4.29 (2 rows)
+  [CORRECT] got [['late', 7700, Decimal('2.57')], ['on_time', 88653, Decimal('4.29')]]  expected [['late', 7700, '2.57'], ['on_time', 88653, '4.29']]
+
+H03 What was the month-over-month revenue growth from January to August 2018?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "orders"})
+  <- Table orders Columns: - order_id (text) - customer_id (text) - order_status (text) - order_purchase_timestamp (timestamp without time zone) - order_ap
+  -> describe_table({"table_name": "order_payments"})
+  <- Table order_payments Columns: - order_id (text) - payment_sequential (bigint) - payment_type (text) - payment_installments (bigint) - payment_value (d
+  -> run_sql({"query": "WITH monthly_rev AS (\n SELECT date_trunc('month', o.order_purchase_timestamp) AS month,\n SUM(p.payment_value) AS revenue\n FROM orders o\)
+  <- SQL error: (psycopg.errors.UndefinedFunction) function round(double precision, integer) does not exist
+  -> run_sql({"query": "WITH monthly_rev AS (\n SELECT date_trunc('month', o.order_purchase_timestamp)::date AS month,\n SUM(p.payment_value) AS revenue\n FROM ord)
+  <- month | revenue | prev_rev | mom_growth_percent 2018-01-01 | 1115004.180000006 | NULL | NULL 2018-02-01 | 992463.3400000024 | 1115004.180000006 | -10.
+  [DIFFERENT] got [[datetime.date(2018, 1, 1), 1115004.180000006, None, None], [datetime.date(2018, 2, 1), 992463.3400000024, 1115004.180000006, Decimal('-10.99')]]  expected [['2018-01-01', '1115004.18', None], ['2018-02-01', '992463.34', '-10.99']]
+
+H04 What is the top-selling product category (by item revenue) in each customer state?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "customers"})
+  <- Table customers Columns: - customer_id (text) - customer_unique_id (text) - customer_zip_code_prefix (bigint) - customer_city (text) - customer_state 
+  -> describe_table({"table_name": "order_items"})
+  <- Table order_items Columns: - order_id (text) - order_item_id (bigint) - product_id (text) - seller_id (text) - shipping_limit_date (timestamp without 
+  -> describe_table({"table_name": "products"})
+  <- Table products Columns: - product_id (text) - product_category_name (text) - product_name_lenght (double precision) - product_description_lenght (doub
+  -> describe_table({"table_name": "product_category_name_translation"})
+  <- Table product_category_name_translation Columns: - product_category_name (text) - product_category_name_english (text) Sample rows: product_category_n
+  -> describe_table({"table_name": "orders"})
+  <- Table orders Columns: - order_id (text) - customer_id (text) - order_status (text) - order_purchase_timestamp (timestamp without time zone) - order_ap
+  -> run_sql({"query": "WITH revenue_by_state_cat AS (\n SELECT c.customer_state AS state,\n p.product_category_name,\n pcnt.product_category_name_english,\n SUM(o)
+  <- state | category | revenue AC | sports_leisure | 1677.46 AL | health_beauty | 12780.26 AM | health_beauty | 2776.03 AP | computers_accessories | 2149.
+  [CORRECT] got [['AC', 'sports_leisure', Decimal('1677.46')], ['AL', 'health_beauty', Decimal('12780.26')]]  expected [['AC', 'sports_leisure', '1677.46'], ['AL', 'health_beauty', '12780.26']]
+
+H05 Which 3 customer states have the slowest average delivery, and how many days early or late are they compared to the estimate?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "orders"})
+  <- Table orders Columns: - order_id (text) - customer_id (text) - order_status (text) - order_purchase_timestamp (timestamp without time zone) - order_ap
+  -> describe_table({"table_name": "customers"})
+  <- Table customers Columns: - customer_id (text) - customer_unique_id (text) - customer_zip_code_prefix (bigint) - customer_city (text) - customer_state 
+  -> run_sql({"query": "WITH delivered AS (\n SELECT o.order_id, o.order_delivered_customer_date, o.order_estimated_delivery_date, c.customer_state\n FROM orders o)
+  <- customer_state | avg_days_diff AL | -8.03 MA | -8.89 SE | -9.33 (3 rows)
+  -> run_sql({"query": "WITH delivered AS (\n SELECT o.order_id, o.order_delivered_customer_date, o.order_estimated_delivery_date, c.customer_state\n FROM orders o)
+  <- SQL error: (psycopg.errors.GroupingError) aggregate function calls cannot be nested
+  -> run_sql({"query": "WITH delivered AS (\n SELECT o.order_id, o.order_delivered_customer_date, o.order_estimated_delivery_date, c.customer_state\n FROM orders o)
+  <- customer_state | avg_days_diff AL | -8.03 MA | -8.89 SE | -9.33 ES | -9.80 BA | -10.10 CE | -10.11 MS | -10.36 SP | -10.38 PI | -10.63 SC | -10.80 (10
+  [DIFFERENT] got [['AL', Decimal('-8.03')], ['MA', Decimal('-8.89')]]  expected [['RR', '29.4', '-16.6'], ['AP', '27.2', '-19.1']]
+
+H06 Among sellers with at least 50 orders, which 5 have the lowest average review score?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "orders"})
+  <- Table orders Columns: - order_id (text) - customer_id (text) - order_status (text) - order_purchase_timestamp (timestamp without time zone) - order_ap
+  -> describe_table({"table_name": "order_items"})
+  <- Table order_items Columns: - order_id (text) - order_item_id (bigint) - product_id (text) - seller_id (text) - shipping_limit_date (timestamp without 
+  -> describe_table({"table_name": "order_reviews"})
+  <- Table order_reviews Columns: - review_id (text) - order_id (text) - review_score (bigint) - review_comment_title (text) - review_comment_message (text
+  -> describe_table({"table_name": "sellers"})
+  <- Table sellers Columns: - seller_id (text) - seller_zip_code_prefix (bigint) - seller_city (text) - seller_state (text) Sample rows: seller_id | seller
+  -> run_sql({"query": "WITH seller_orders AS (\n SELECT oi.seller_id, oi.order_id\n FROM order_items oi\n GROUP BY oi.seller_id, oi.order_id\n),\nseller_order_cou)
+  <- seller_id | seller_city | seller_state | order_cnt | avg_score 1ca7077d890b907f89be8c954a02686a | santana de parnaiba | SP | 115 | 2.33 2eb70248d66e0e
+  [DIFFERENT] got [['1ca7077d890b907f89be8c954a02686a', 'santana de parnaiba', 'SP', 115, Decimal('2.33')], ['2eb70248d66e0e3ef83659f71b244378', 'campinas', 'SP', 202, Decimal('2.69')]]  expected [['1ca7077d890b907f89be8c954a02686a', 114, '2.33'], ['2eb70248d66e0e3ef83659f71b244378', 198, '2.69']]
+
+H07 Show the running total of orders by month during 2017.
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "orders"})
+  <- Table orders Columns: - order_id (text) - customer_id (text) - order_status (text) - order_purchase_timestamp (timestamp without time zone) - order_ap
+  -> run_sql({"query": "WITH monthly_counts AS (\n SELECT date_trunc('month', order_purchase_timestamp)::date AS month,\n COUNT(*) AS orders_cnt\n FROM orders\n WH)
+  <- month | running_total 2017-01-01 | 800 2017-02-01 | 2580 2017-03-01 | 5262 2017-04-01 | 7666 2017-05-01 | 11366 2017-06-01 | 14611 2017-07-01 | 18637 
+  [DIFFERENT] got [[datetime.date(2017, 1, 1), Decimal('800')], [datetime.date(2017, 2, 1), Decimal('2580')]]  expected [['2017-01-01', 800, '800'], ['2017-02-01', 1780, '2580']]
+
+H08 What percentage of total sales comes from the top 10% of sellers?
+  -> list_tables({})
+  <- customers: 99,441 rows geolocation: 1,000,163 rows order_items: 112,650 rows order_payments: 103,886 rows order_reviews: 99,224 rows orders: 99,441 ro
+  -> describe_table({"table_name": "order_items"})
+  <- Table order_items Columns: - order_id (text) - order_item_id (bigint) - product_id (text) - seller_id (text) - shipping_limit_date (timestamp without 
+  -> describe_table({"table_name": "order_payments"})
+  <- Table order_payments Columns: - order_id (text) - payment_sequential (bigint) - payment_type (text) - payment_installments (bigint) - payment_value (d
+  -> describe_table({"table_name": "sellers"})
+  <- Table sellers Columns: - seller_id (text) - seller_zip_code_prefix (bigint) - seller_city (text) - seller_state (text) Sample rows: seller_id | seller
+  -> run_sql({"query": "WITH seller_sales AS (\n SELECT seller_id, SUM(price) AS sales\n FROM order_items\n GROUP BY seller_id\n), total AS (\n SELECT SUM(sales) A)
+  <- top10_percent_of_sales 67.56485795754018 (1 rows)
+  -> run_sql({"query": "WITH seller_sales AS (\n SELECT seller_id, SUM(price) AS sales\n FROM order_items\n GROUP BY seller_id\n), total AS (\n SELECT SUM(sales) A)
+  <- SQL error: (psycopg.errors.UndefinedFunction) function round(double precision, integer) does not exist
+  -> run_sql({"query": "WITH seller_sales AS (\n SELECT seller_id, SUM(price) AS sales\n FROM order_items\n GROUP BY seller_id\n), total AS (\n SELECT SUM(sales) A)
+  <- top10_percent_of_sales 67.56 (1 rows)
+  [CORRECT] got [[Decimal('67.56')]]  expected [['67.56']]
+
+Score: 24/30 | avg tool calls: 4.1 | time: 17.0 min
